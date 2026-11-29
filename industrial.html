@@ -4,209 +4,264 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Régua do Industrial</title>
+<meta name="theme-color" content="#0b6e8a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <style>
-/* Layout: um painel. Cena animada da régua à esquerda, leitura e estimativa à direita; gráfico de 24h e chuva embaixo. */
+/* Layout: uma coluna de leitura fácil. Primeiro a resposta (subindo ou baixando), depois a altura e o desenho,
+   a previsão, o que fazer e os telefones. O que é técnico fica guardado em "Mais detalhes". */
 :root{
-  --bg:#edf1f2; --surface:#ffffff; --ink:#15232a; --muted:#5a6a71; --line:#d3dcdf;
+  --bg:#f3f5f6; --surface:#ffffff; --ink:#0f1a20; --muted:#46565e; --line:#cdd6da;
   --sky1:#d9e6ec; --sky2:#f4f7f8; --hill:#c6d3cc; --ground:#56574a; --ground-top:#6f8a4c; --street:#3a3a3a;
-  --house:#e9dfcf; --house2:#d9cbb4; --roof:#a24f36; --window:#8fb3c4; --tree:#5d8a5f; --trunk:#6b5440;
+  --house:#ece2d2; --roof:#a24f36; --window:#8fb3c4; --door:#6b5440; --tree:#5d8a5f; --trunk:#6b5440;
   --water:#3b7ea3; --water-deep:#2b6385; --mud:#c09a5e; --mud-deep:#9d7a43; --crest:#f3ead8;
   --gauge:#fbfaf6; --gauge-ink:#1b1b1b; --gauge-red:#c62f24;
-  --up:#c0392b; --down:#1f7a5a; --steady:#b7791f; --accent:#1f6f8b;
-  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
-  --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --up:#b3261e; --down:#0b6e8a; --steady:#8a5a00; --ok:#1e7a3c; --warn:#c98a00; --accent:#0b6e8a;
+  --call1:#b3261e; --call2:#7d1d16; --on-color:#ffffff;
+  --font:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
 @media (prefers-color-scheme: dark){
   :root{
-    --bg:#0e161a; --surface:#152127; --ink:#e3ebee; --muted:#93a3aa; --line:#293a41;
+    --bg:#0e161a; --surface:#162228; --ink:#eef3f5; --muted:#a9b8bf; --line:#2c3d44;
     --sky1:#1b2c35; --sky2:#13212a; --hill:#22352f; --ground:#33352c; --ground-top:#4d6436; --street:#1f1f1f;
-    --house:#b9ad9a; --house2:#a39580; --roof:#8a4330; --window:#d8c77a; --tree:#3f6a45; --trunk:#4f3d2f;
+    --house:#bdb19e; --roof:#8a4330; --window:#d8c77a; --door:#4f3d2f; --tree:#3f6a45; --trunk:#4f3d2f;
     --water:#3f86ad; --water-deep:#2c6488; --mud:#a88550; --mud-deep:#86683a; --crest:#e9dcc0;
     --gauge:#ecebe4; --gauge-ink:#1b1b1b; --gauge-red:#c62f24;
-    --up:#ef6b5b; --down:#3fbf8f; --steady:#e0a845; --accent:#5ab0d0;
+    --up:#c8372d; --down:#11799a; --steady:#9a6600; --ok:#2a8a4a; --warn:#c98a00; --accent:#5ab0d0;
+    --call1:#c8372d; --call2:#8e2a21; --on-color:#ffffff;
     color-scheme:dark;
   }
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body)}
-.wrap{max-width:1120px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px}
-h1,h2{font-family:var(--display);font-weight:600;margin:0;text-wrap:balance;letter-spacing:.01em}
-h1{font-size:clamp(2rem,5vw,2.8rem);line-height:1}
-h2{font-size:1.4rem;line-height:1.1}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.55 var(--font)}
+.wrap{max-width:980px;margin:0 auto;padding-block:22px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:18px}
+h1,h2{margin:0;font-weight:700;line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(1.5rem,4.5vw,2rem)}
+h2{font-size:1.3rem}
 p{margin:0}
-.eyebrow,.rotulo{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
-.live{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:.8rem;color:var(--muted)}
-.dot{width:9px;height:9px;border-radius:50%;background:var(--down);box-shadow:0 0 0 0 var(--down);animation:pulso 2s infinite}
-.dot.parado{background:var(--steady);animation:none}
-@keyframes pulso{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--down) 60%,transparent)}70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:10px}
-.aviso{padding:10px 14px;border-radius:8px;border:1px solid var(--steady);background:color-mix(in srgb,var(--steady) 12%,var(--surface));font-size:.95rem}
-.alerta{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:8px;background:var(--up);color:#fff;font-weight:600}
-.alerta button{background:transparent;border:1px solid #fff;color:#fff;border-radius:6px;padding:4px 10px;font:inherit;font-weight:500;cursor:pointer}
-.painel{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px}
-@media (max-width:860px){.painel{grid-template-columns:minmax(0,1fr)}}
-.cena{overflow:hidden;padding:0}
+.topo{display:grid;gap:4px}
+.topo .local{color:var(--muted);font-size:1rem}
+.topo .atual{font-size:1rem;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.aviso{padding:14px 18px;border-radius:12px;border:2px solid var(--warn);background:color-mix(in srgb,var(--warn) 14%,var(--surface));font-size:1.05rem}
+.alerta{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 18px;border-radius:12px;background:var(--up);color:var(--on-color);font-size:1.15rem;font-weight:700}
+.alerta button{min-height:48px;background:transparent;border:2px solid var(--on-color);color:var(--on-color);border-radius:10px;padding:6px 16px;font:inherit;font-size:1rem;cursor:pointer}
+/* resposta principal */
+.status{display:flex;align-items:center;gap:18px;padding:20px 22px;border-radius:16px;color:var(--on-color);background:var(--muted)}
+.status.subindo{background:var(--up)} .status.descendo{background:var(--down)} .status.estavel{background:var(--steady)}
+.status svg{flex:none;width:72px;height:72px}
+.status-titulo{font-size:clamp(1.7rem,6vw,2.4rem);font-weight:700;line-height:1.1}
+.status-sub{font-size:1.15rem;margin-top:4px}
+/* altura + desenho */
+.dupla{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px}
+@media (max-width:820px){.dupla{grid-template-columns:minmax(0,1fr)}}
+.cena{padding:0;overflow:hidden}
 .cena svg{display:block;width:100%;height:auto}
-.legenda-cena{padding:10px 14px 12px;font-size:.85rem;color:var(--muted);border-top:1px solid var(--line)}
-.leitura{padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
-.nivel{font-family:var(--display);font-weight:700;font-size:clamp(3.6rem,9vw,5.2rem);line-height:.9;font-variant-numeric:tabular-nums}
-.nivel .un{font-size:.42em;font-weight:500;color:var(--muted)}
-.nivel.c-bad{color:var(--up)} .nivel.c-warn{color:var(--steady)}
-.chip{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;padding:5px 12px;border-radius:999px;font-family:var(--mono);font-size:.85rem;font-weight:500;color:#fff;background:var(--muted)}
-.chip.subindo{background:var(--up)} .chip.descendo{background:var(--down)} .chip.estavel{background:var(--steady)}
-.vs{color:var(--muted)}
-.est{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:4px}
-#estimativa{font-size:1.05rem;line-height:1.4}
-.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;border-top:1px solid var(--line);padding-top:12px}
-.mini div{min-width:0}
-.mini dt{font-family:var(--mono);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.mini dd{margin:2px 0 0;font-weight:600;font-variant-numeric:tabular-nums}
-.grafico{padding:16px 16px 8px}
-.cab{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
-.legenda{font-size:.85rem;color:var(--muted)}
+.legenda-cena{padding:12px 18px 14px;font-size:1rem;color:var(--muted);border-top:1px solid var(--line)}
+.agora{display:flex;flex-direction:column;gap:12px;min-width:0}
+.rotulo{font-size:1.05rem;color:var(--muted);font-weight:700}
+.nivel{font-size:clamp(3.4rem,13vw,4.6rem);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.nivel .un{font-size:1.4rem;font-weight:400;color:var(--muted)}
+.nivel.perigo{color:var(--up)}
+#vsMargem{font-size:1.15rem}
+.medido{font-size:1rem;color:var(--muted)}
+/* semáforo */
+.semaforo{position:relative;padding-top:40px}
+.faixas,.nomes{display:flex}
+.faixas{height:26px;border-radius:8px;overflow:hidden}
+.faixas span{display:block;flex:0 0 auto}
+.z-ok{background:var(--ok)} .z-at{background:var(--warn)} .z-tr{background:var(--up)}
+.nomes{margin-top:6px;font-size:.95rem;font-weight:700}
+.nomes span{flex:0 0 auto;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:clip}
+.nomes .n-ok{color:var(--ok)} .nomes .n-at{color:var(--steady)} .nomes .n-tr{color:var(--up)}
+.ponteiro{position:absolute;top:0;bottom:30px;width:0;transition:left 1.4s cubic-bezier(.3,.7,.2,1)}
+.ponteiro::after{content:"";position:absolute;left:-2px;top:30px;bottom:0;width:4px;background:var(--ink);border-radius:2px}
+.ponteiro b{position:absolute;top:0;left:0;transform:translateX(-50%);white-space:nowrap;background:var(--ink);color:var(--surface);font-size:.95rem;padding:2px 10px;border-radius:6px}
+.ponteiro.esq b{transform:translateX(-12%)} .ponteiro.dir b{transform:translateX(-88%)}
+/* textos */
+.previsao p{font-size:1.2rem}
+.fazer ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
+.fazer li{position:relative;padding-left:30px;font-size:1.15rem}
+.fazer li::before{content:"";position:absolute;left:4px;top:.55em;width:12px;height:12px;border-radius:50%;background:var(--accent)}
+.ligar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:560px){.ligar{grid-template-columns:minmax(0,1fr)}}
+.btn-ligar{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:72px;padding:12px;border-radius:14px;color:var(--on-color);text-decoration:none;text-align:center;line-height:1.2}
+.btn-ligar strong{font-size:1.9rem}
+.btn-ligar span{font-size:1.05rem}
+.b199{background:var(--call1)} .b193{background:var(--call2)}
+.sms{grid-column:1/-1;font-size:1.05rem}
+.chuva p{font-size:1.15rem;margin-top:8px}
+.rua{display:grid;gap:12px}
+.linha{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+input[type=text]{font:inherit;font-size:1.3rem;font-variant-numeric:tabular-nums;width:6.5em;min-height:52px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.btn{font:inherit;font-size:1.1rem;font-weight:700;min-height:52px;padding:10px 20px;border-radius:12px;border:2px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
+.btn.on,.btn.cheio{background:var(--accent);color:var(--surface)}
+.explica{font-size:1.05rem;color:var(--muted)}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:4px solid color-mix(in srgb,var(--accent) 60%,transparent);outline-offset:3px}
+details.card{padding:0}
+details summary{cursor:pointer;padding:18px 20px;font-size:1.15rem;font-weight:700;min-height:52px}
+.det-corpo{padding:0 20px 20px;display:grid;gap:16px}
+.det-corpo h3{margin:0;font-size:1.1rem}
 .grafico svg{display:block;width:100%;height:auto;touch-action:pan-y}
-.sub{color:var(--muted);font-size:.92rem;max-width:68ch}
-.chuva{display:grid;gap:10px}
-.pluvios{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-@media (max-width:860px){.pluvios{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.pluvio{padding:12px 14px;display:grid;gap:2px;min-width:0}
-.pluvio .grupo{font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.pluvio .nome{font-weight:600}
-.pluvio .v1{font-family:var(--display);font-size:2rem;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
-.pluvio .v1 small{font-family:var(--body);font-size:.85rem;font-weight:400;color:var(--muted)}
-.pluvio .det,.pluvio .quando{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.pluvios{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:560px){.pluvios{grid-template-columns:minmax(0,1fr)}}
+.pluvio{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:2px;min-width:0}
+.pluvio .grupo{font-size:.9rem;color:var(--muted)}
+.pluvio .nome{font-weight:700}
+.pluvio .v1{font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums}
+.pluvio .v1 small{font-size:.95rem;font-weight:400;color:var(--muted)}
+.pluvio .det,.pluvio .quando{font-size:.95rem;color:var(--muted)}
 .pluvio.forte{border-color:var(--up)} .pluvio.forte .v1{color:var(--up)}
-.pluvio.velho .v1{color:var(--muted)}
-.config{padding:16px;display:grid;gap:10px}
-.config label{font-weight:500}
-.linha{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-input[type=text]{font:inherit;font-variant-numeric:tabular-nums;width:7.5em;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
-button.btn{font:inherit;font-weight:600;padding:8px 14px;border-radius:6px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
-button.btn.on{background:var(--accent);color:var(--surface)}
-button:focus-visible,input:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px}
-footer{display:grid;gap:6px;font-size:.88rem;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
-footer strong{color:var(--ink)}
-/* cena */
+.dica p{font-size:1.05rem;margin-top:6px}
+footer{display:grid;gap:8px;font-size:.95rem;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+/* desenho */
 .morro{fill:var(--hill)}
-.casa{fill:var(--house)} .casa.b{fill:var(--house2)} .telhado{fill:var(--roof)} .janela{fill:var(--window)} .porta{fill:var(--trunk)}
+.casa{fill:var(--house)} .telhado{fill:var(--roof)} .janela{fill:var(--window)} .porta{fill:var(--door)}
 .copa{fill:var(--tree)} .tronco{fill:var(--trunk)}
 .terra{fill:var(--ground);stroke:var(--ground-top);stroke-width:3}
-.rua{fill:var(--street)}
+.asfalto{fill:var(--street)}
 .agua{transition:transform 1.6s cubic-bezier(.3,.7,.2,1);opacity:.86}
 .agua .corpo,.agua .frente path{fill:var(--water);transition:fill 1.2s}
 .agua .tras path{fill:var(--water-deep);transition:fill 1.2s}
 .agua.cheia .corpo,.agua.cheia .frente path{fill:var(--mud)}
 .agua.cheia .tras path{fill:var(--mud-deep)}
-.agua .frente path.crista,.agua.cheia .frente path.crista{fill:none;stroke:var(--crest);stroke-width:2.5;opacity:.9}
+.agua .frente path.crista,.agua.cheia .frente path.crista{fill:none;stroke:var(--crest);stroke-width:3;opacity:.9}
 .frente{animation:mar 3.2s linear infinite}
 .tras{animation:mar2 5.5s linear infinite}
 @keyframes mar{to{transform:translateX(-80px)}}
 @keyframes mar2{to{transform:translateX(120px)}}
-.cota{stroke-width:2;stroke-dasharray:7 6}
-.c-atencao{stroke:var(--steady);fill:var(--steady)}
-.c-alerta{stroke:var(--up);fill:var(--up);opacity:.85}
-.c-transb{stroke:var(--up);fill:var(--up)}
-.c-rua{stroke:var(--accent);fill:var(--accent)}
-.cota-rot{stroke:none;font-family:var(--mono);font-size:13px;font-weight:500;paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.linha-cota{stroke-width:3;stroke-dasharray:10 7}
+.l-margem{stroke:var(--up);fill:var(--up)}
+.l-rua{stroke:var(--accent);fill:var(--accent)}
+.cota-rot{font-family:var(--font);font-size:21px;font-weight:700;paint-order:stroke;stroke:var(--surface);stroke-width:5px;stroke-linejoin:round}
 .regua-fundo{fill:var(--gauge);stroke:var(--gauge-ink);stroke-width:1.5}
 .regua-bloco{fill:var(--gauge-ink)}
 .regua-metro{fill:var(--gauge-red)}
-.regua-num{font-family:var(--mono);font-size:15px;font-weight:500;fill:var(--gauge-red)}
+.regua-num{font-family:var(--font);font-size:21px;font-weight:700;fill:var(--gauge-red);paint-order:stroke;stroke:var(--gauge);stroke-width:4px}
 .marca{transition:transform 1.6s cubic-bezier(.3,.7,.2,1)}
 .marca-caixa{fill:var(--ink)}
-.marca-txt{font-family:var(--mono);font-size:15px;font-weight:500;fill:var(--surface)}
-.cena-rot{font-family:var(--mono);font-size:13px;letter-spacing:.06em;fill:var(--muted);text-transform:uppercase}
+.marca-txt{font-family:var(--font);font-size:21px;font-weight:700;fill:var(--surface)}
+.cena-rot{font-family:var(--font);font-size:22px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--sky2);stroke-width:5px}
 /* gráfico */
 .grade{stroke:var(--line);stroke-width:1}
-.eixo{font-family:var(--mono);font-size:12px;fill:var(--muted)}
+.eixo{font-family:var(--font);font-size:15px;fill:var(--muted)}
 .area{fill:var(--water);opacity:.22}
-.linha-niv{fill:none;stroke:var(--water-deep);stroke-width:2.5;stroke-linejoin:round}
+.linha-niv{fill:none;stroke:var(--water-deep);stroke-width:3;stroke-linejoin:round}
 .barra{fill:var(--accent);opacity:.75}
-.ponto-fim{fill:var(--water-deep);stroke:var(--surface);stroke-width:2.5}
-.fim-txt{font-family:var(--mono);font-size:13px;font-weight:500;fill:var(--ink)}
+.ponto-fim{fill:var(--water-deep);stroke:var(--surface);stroke-width:3}
+.fim-txt{font-family:var(--font);font-size:16px;font-weight:700;fill:var(--ink)}
+.g-rot{font-family:var(--font);font-size:15px;font-weight:700}
 .guia-linha{stroke:var(--muted);stroke-width:1}
 .guia-ponto{fill:var(--ink)}
-.guia-txt{font-family:var(--mono);font-size:13px;fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:4px}
+.guia-txt{font-family:var(--font);font-size:16px;fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:5px}
 @media (prefers-reduced-motion: reduce){
-  .frente,.tras,.dot{animation:none}
-  .agua,.marca{transition:none}
+  .frente,.tras{animation:none}
+  .agua,.marca,.ponteiro{transition:none}
 }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="top">
-    <div>
-      <p class="eyebrow">Rio Paraibuna · Juiz de Fora</p>
-      <h1>Régua do Industrial</h1>
-    </div>
-    <p class="live"><span class="dot parado" id="dot"></span><span id="atualizado">Buscando dados do Cemaden…</span></p>
+  <header class="topo">
+    <p class="local">Juiz de Fora · Rio Paraibuna</p>
+    <h1>Como está o rio no Bairro Industrial</h1>
+    <p class="atual" id="atualizado">Buscando as medições…</p>
   </header>
 
-  <div id="alerta" class="alerta" hidden><span id="alertaTxt"></span><button id="fecharAlerta" type="button">Fechar</button></div>
+  <div id="alerta" class="alerta" role="alert" hidden><span id="alertaTxt"></span><button id="fecharAlerta" type="button">Entendi</button></div>
   <p id="aviso" class="aviso" hidden></p>
 
-  <main class="painel">
-    <section class="card cena" aria-label="Desenho do nível do rio">
-      <svg id="cena" viewBox="0 0 800 440" role="img" aria-label="Nível do Rio Paraibuna desenhado contra uma régua, com o Bairro Industrial na margem"></svg>
+  <section id="status" class="status" aria-live="polite">
+    <svg id="statusIcone" viewBox="0 0 64 64" aria-hidden="true"></svg>
+    <div>
+      <p class="status-titulo" id="statusTitulo">Carregando…</p>
+      <p class="status-sub" id="statusSub">Buscando a medição mais recente do rio.</p>
+    </div>
+  </section>
+
+  <div class="dupla">
+    <section class="card agora">
+      <p class="rotulo">Altura do rio agora</p>
+      <p class="nivel" id="nivelBox"><span id="nivel">–</span> <span class="un">metros</span></p>
+      <p id="vsMargem"></p>
+      <div class="semaforo" aria-hidden="true">
+        <div class="ponteiro" id="ponteiro"><b id="ponteiroTxt">agora</b></div>
+        <div class="faixas"><span class="z-ok" id="zOk"></span><span class="z-at" id="zAt"></span><span class="z-tr" id="zTr"></span></div>
+        <div class="nomes"><span class="n-ok" id="nOk">Normal</span><span class="n-at" id="nAt">Atenção</span><span class="n-tr" id="nTr">Transborda</span></div>
+      </div>
+      <p class="medido" id="medido"></p>
+    </section>
+    <section class="card cena" aria-label="Desenho da altura do rio">
+      <svg id="cena" viewBox="0 0 600 420" role="img" aria-label="Desenho do rio com uma régua de medição e uma casa do Bairro Industrial na margem"></svg>
       <p id="legendaCena" class="legenda-cena"></p>
     </section>
-    <aside class="card leitura">
-      <p class="rotulo">Nível do rio agora</p>
-      <p class="nivel" id="nivelBox"><span id="nivel">–</span><span class="un"> m</span></p>
-      <p id="chip" class="chip">aguardando</p>
-      <p id="vsCota" class="vs"></p>
-      <div class="est">
-        <p class="rotulo">O que esperar</p>
-        <p id="estimativa">Carregando…</p>
-      </div>
-      <dl class="mini">
-        <div><dt>Pico 24h</dt><dd id="pico">–</dd></div>
-        <div><dt>Última leitura</dt><dd id="ultima">–</dd></div>
-        <div><dt>Ritmo 1h antes</dt><dd id="ritmoAnt">–</dd></div>
-      </dl>
-    </aside>
-  </main>
+  </div>
 
-  <section class="card grafico">
-    <div class="cab">
-      <h2>Últimas 24 horas</h2>
-      <p class="legenda">Linha: nível do rio (m). Barras no topo: chuva por hora na estação do rio (mm). Passe o dedo ou o mouse para ver cada leitura.</p>
-    </div>
-    <svg id="graf" viewBox="0 0 800 250" role="img" aria-label="Gráfico do nível do rio nas últimas 24 horas"></svg>
+  <section class="card previsao">
+    <h2>E daqui para frente?</h2>
+    <p id="previsao" style="margin-top:8px">Carregando…</p>
   </section>
 
-  <section class="chuva">
-    <h2>Chuva agora</h2>
-    <p class="sub">A chuva rio acima chega ao Industrial algumas horas depois. A chuva forte em cima da cidade faz o rio subir em cerca de 1 hora.</p>
-    <div id="pluvios" class="pluvios"></div>
+  <section class="card fazer">
+    <h2>O que fazer agora</h2>
+    <ul id="fazer"></ul>
   </section>
 
-  <section class="card config">
-    <h2>Minha rua</h2>
-    <label for="minhaRua">A água chega na minha rua quando a régua passa de</label>
+  <section class="ligar" aria-label="Telefones de emergência">
+    <a class="btn-ligar b199" href="tel:199"><strong>199</strong><span>Defesa Civil</span></a>
+    <a class="btn-ligar b193" href="tel:193"><strong>193</strong><span>Bombeiros</span></a>
+    <p class="sms">Para receber os alertas oficiais no celular, mande uma mensagem (SMS) com o seu CEP para o número <strong>40199</strong>.</p>
+  </section>
+
+  <section class="card chuva">
+    <h2>Está chovendo?</h2>
+    <p id="chuvaResumo">Carregando…</p>
+  </section>
+
+  <section class="card rua">
+    <h2>A sua rua</h2>
+    <p class="explica">Quando a água chegar na sua rua, veja aqui qual altura o rio está marcando e anote abaixo. Assim a página avisa quando o rio chegar nesse ponto de novo.</p>
+    <label for="minhaRua">Minha rua alaga quando o rio passa de:</label>
     <div class="linha">
       <input id="minhaRua" type="text" inputmode="decimal" placeholder="ex.: 3,50" autocomplete="off">
-      <span>m</span>
-      <button id="salvarRua" class="btn" type="button">Salvar</button>
-      <button id="limparRua" class="btn" type="button">Limpar</button>
+      <span>metros</span>
+      <button id="salvarRua" class="btn cheio" type="button">Salvar</button>
+      <button id="limparRua" class="btn" type="button">Apagar</button>
     </div>
-    <p class="sub">Para descobrir esse número, anote a hora em que a água chegou no meio-fio ou no portão e veja no gráfico quanto marcava a régua. Fica salvo só neste aparelho.</p>
     <div class="linha">
-      <button id="alarme" class="btn" type="button">Ativar alarme sonoro</button>
-      <span class="sub" id="alarmeInfo">Toca se o rio voltar a subir ou passar do nível da sua rua. Deixe a página aberta.</span>
+      <button id="alarme" class="btn" type="button">Ligar o alarme</button>
+      <span class="explica" id="alarmeInfo">O celular apita se o rio voltar a subir. Só funciona com esta página aberta e a tela ligada.</span>
     </div>
+  </section>
+
+  <details class="card">
+    <summary>Mais detalhes: gráfico e chuva em cada lugar</summary>
+    <div class="det-corpo">
+      <div class="grafico">
+        <h3>Altura do rio nas últimas 24 horas</h3>
+        <p class="explica">A linha azul é a altura do rio. As barras no alto mostram quanto choveu em cada hora junto ao rio. Toque no gráfico para ver cada medição.</p>
+        <svg id="graf" viewBox="0 0 800 260" role="img" aria-label="Gráfico da altura do rio nas últimas 24 horas"></svg>
+      </div>
+      <div>
+        <h3>Chuva em cada medidor</h3>
+        <div id="pluvios" class="pluvios" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </details>
+
+  <section class="card dica">
+    <h2>Dica: deixe esta página na tela do celular</h2>
+    <p>No Android: toque nos três pontinhos ( ⋮ ) do navegador e escolha <strong>Adicionar à tela inicial</strong>.</p>
+    <p>No iPhone: toque em <strong>Compartilhar</strong> e depois em <strong>Adicionar à Tela de Início</strong>.</p>
+    <p>Vai aparecer um ícone igual ao de um aplicativo.</p>
   </section>
 
   <footer>
-    <p><strong>Emergência:</strong> 199 Defesa Civil · 193 Bombeiros · mande seu CEP por SMS para 40199 para receber alertas.</p>
-    <p>Dados do Cemaden: estação hidrológica do Rio Paraibuna em Juiz de Fora (a mais próxima do Industrial) e pluviômetros da região. Horário de Brasília. As cotas de atenção, alerta e transbordamento são as do Cemaden para essa régua. As estimativas são aproximadas e não substituem os avisos da Defesa Civil.</p>
+    <p>As medições são do Cemaden (governo federal): estação do Rio Paraibuna em Juiz de Fora, a mais perto do Industrial, e medidores de chuva da região. A página se atualiza sozinha.</p>
+    <p>A previsão é uma conta simples e pode errar. Siga sempre as orientações da Defesa Civil.</p>
   </footer>
 </div>
 
@@ -214,16 +269,24 @@ footer strong{color:var(--ink)}
 (() => {
   const $ = id => document.getElementById(id);
   const TZ = 'America/Sao_Paulo';
-  const fH = new Intl.DateTimeFormat('pt-BR', {timeZone: TZ, hour: '2-digit', minute: '2-digit'});
+  const fH = new Intl.DateTimeFormat('pt-BR', {timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23'});
   const fD = new Intl.DateTimeFormat('pt-BR', {timeZone: TZ, day: '2-digit', month: '2-digit', year: 'numeric'});
   const hora = t => fH.format(new Date(t));
+  const hm = t => { const [h, m] = hora(t).split(':'); return `${+h}h${m === '00' ? '' : m}`; };
+  const horaNum = t => +hora(t).split(':')[0];
   const diaDe = t => fD.format(new Date(t));
   const m2 = v => v.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
   const n0 = v => Math.round(v).toLocaleString('pt-BR');
   const n1 = v => v.toLocaleString('pt-BR', {maximumFractionDigits: 1});
   const H = 3.6e6;
-  const LIM = 2; // cm/h: abaixo disso conta como parado
+  const LIM = 3; // cm por hora: abaixo disso conta como parado
   const NS = 'http://www.w3.org/2000/svg';
+  const ICONES = {
+    subindo: '<path d="M32 6 L58 36 H43 V58 H21 V36 H6 Z" fill="currentColor"/>',
+    descendo: '<path d="M32 58 L58 28 H43 V6 H21 V28 H6 Z" fill="currentColor"/>',
+    estavel: '<rect x="8" y="20" width="48" height="9" rx="3" fill="currentColor"/><rect x="8" y="36" width="48" height="9" rx="3" fill="currentColor"/>',
+    espera: '<circle cx="32" cy="32" r="24" fill="none" stroke="currentColor" stroke-width="6"/>'
+  };
 
   let D = null, minhaRua = lerRua(), alarmeOn = false, audio = null;
   let ultimoT = null, estadoAnt = null, nivelAnt = null;
@@ -243,15 +306,15 @@ footer strong{color:var(--ink)}
   }
   function tx(attrs, s, pai) { const e = el('text', attrs, pai); e.textContent = s; return e; }
 
-  // inclinação por mínimos quadrados, em metros por hora
-  function inclinacao(pts) {
+  // ---------- contas ----------
+  function inclinacao(pts) { // metros por hora
     if (!pts || pts.length < 2) return null;
     const t0 = pts[0].t; let n = 0, sx = 0, sy = 0, sxx = 0, sxy = 0;
     for (const p of pts) { const x = (p.t - t0) / H; n++; sx += x; sy += p.v; sxx += x * x; sxy += x * p.v; }
     const den = n * sxx - sx * sx;
     return den === 0 ? null : (n * sxy - sx * sy) / den;
   }
-  function ritmos(pts) {
+  function ritmos(pts) { // cm por hora: última hora e a hora anterior
     const last = pts[pts.length - 1];
     let w = pts.filter(p => p.t >= last.t - H);
     if (w.length < 2) w = pts.slice(-2);
@@ -260,161 +323,206 @@ footer strong{color:var(--ink)}
     const r = inclinacao(w), r0 = inclinacao(w0);
     return {r: r == null ? null : r * 100, r0: r0 == null ? null : r0 * 100};
   }
-  function estadoDe(r) { return r == null ? null : r > LIM ? 'subindo' : r < -LIM ? 'descendo' : 'estavel'; }
-  function quando(t) {
-    const hoje = diaDe(Date.now()), amanha = diaDe(Date.now() + 24 * H);
-    const d = diaDe(t);
-    const pre = d === hoje ? '' : d === amanha ? 'amanhã ' : `em ${d.slice(0, 5)} `;
-    return `${pre}por volta das ${hora(t)}`;
-  }
-  function estimativa(v, r, r0, last, cotas) {
-    if (r == null) return 'Ainda não há leituras suficientes para estimar.';
-    if (r > LIM) {
-      if (r0 != null && r0 > r + 1) {
-        const h = r / (r0 - r);
-        if (h <= 12) return `Sobe ${n0(r)} cm por hora, mas está freando. Se continuar assim, para de subir ${quando(last.t + h * H)}.`;
-      }
-      return `Sobe ${n0(r)} cm por hora e ainda não está freando. Ainda não dá para prever quando para.`;
-    }
-    if (r < -LIM) {
-      let alvo = null;
-      if (minhaRua != null && v > minhaRua) alvo = {v: minhaRua, nome: 'abaixo da sua rua'};
-      else if (cotas.transbordamento != null && v > cotas.transbordamento) alvo = {v: cotas.transbordamento, nome: 'abaixo do nível de transbordamento'};
-      if (!alvo) return `Desce ${n0(-r)} cm por hora e já está abaixo do nível de transbordamento.`;
-      const h = (v - alvo.v) / (-r / 100);
-      if (h > 30) return `Desce ${n0(-r)} cm por hora. Nesse ritmo, leva mais de um dia para ficar ${alvo.nome} (${m2(alvo.v)} m). Esse ritmo costuma mudar bastante.`;
-      return `Desce ${n0(-r)} cm por hora. Nesse ritmo, fica ${alvo.nome} (${m2(alvo.v)} m) ${quando(last.t + h * H)}. Esse ritmo costuma mudar.`;
-    }
-    return 'O nível está quase parado. Se este for o pico, ele deve começar a baixar. Se voltar a chover forte, ele volta a subir.';
+  const estadoDe = r => r == null ? null : r > LIM ? 'subindo' : r < -LIM ? 'descendo' : 'estavel';
+  const velocidade = a => a < 10 ? 'Devagar' : a < 30 ? 'Rápido' : 'Muito rápido';
+  function quandoNatural(t) {
+    const d = diaDe(t), hoje = diaDe(Date.now()), amanha = diaDe(Date.now() + 24 * H);
+    const h = horaNum(t);
+    const periodo = h < 5 ? 'de madrugada' : h < 12 ? 'de manhã' : h < 18 ? 'à tarde' : 'à noite';
+    const dia = d === hoje ? 'hoje' : d === amanha ? 'amanhã' : `no dia ${d.slice(0, 5)}`;
+    return `${dia} ${periodo}, lá pelas ${hm(t)}`;
   }
 
-  // ---------- cena ----------
+  // ---------- textos ----------
+  function previsao(v, est, r, r0, last, cotas) {
+    if (r == null) return 'Ainda não há medições suficientes para uma previsão.';
+    const Tm = cotas.transbordamento;
+    if (est === 'subindo') {
+      if (r0 != null && r0 > r + 1) {
+        const h = r / (r0 - r);
+        if (h <= 12) return `O rio ainda está subindo, mas cada vez mais devagar. Se continuar assim, ele para de subir ${quandoNatural(last.t + h * H)}. Isso pode mudar se a chuva aumentar.`;
+      }
+      return 'O rio está subindo e ainda não dá para saber quando vai parar. Fique atento e deixe esta página aberta.';
+    }
+    if (est === 'descendo') {
+      let alvo = null;
+      if (minhaRua != null && v > minhaRua) alvo = {v: minhaRua, txt: 'a água deve sair da sua rua'};
+      else if (Tm != null && v > Tm) alvo = {v: Tm, txt: 'o rio volta para dentro da margem'};
+      if (!alvo) return 'O rio está dentro da margem e continua baixando.';
+      const h = (v - alvo.v) / (-r / 100);
+      if (h > 30) return `O rio está baixando bem devagar. Nesse ritmo, vai levar mais de um dia até que ${alvo.txt}. Isso costuma mudar.`;
+      return `Se continuar baixando assim, ${alvo.txt} ${quandoNatural(last.t + h * H)}. Isso pode mudar, principalmente se voltar a chover.`;
+    }
+    return 'O rio parou de subir. Se não chover forte, ele deve começar a baixar.';
+  }
+  function oQueFazer(v, est, cotas) {
+    const Tm = cotas.transbordamento, A = cotas.alerta, At = cotas.atencao, L = [];
+    if (est === 'subindo') L.push('O rio está subindo. Prepare-se e acompanhe esta página.');
+    if (Tm != null && v >= Tm) {
+      L.push('Fique longe da beira do rio e das ruas alagadas.');
+      L.push('Não ande nem dirija dentro da água. Pode ter correnteza, buraco aberto e esgoto.');
+      L.push('Se a água chegar perto de casa, coloque documentos, remédios e o que puder num lugar alto.');
+      L.push('Desligue a energia no disjuntor só se o chão em volta estiver seco.');
+      L.push('Se precisar sair, vá para a casa de parentes ou vizinhos em lugar alto.');
+    } else if (A != null && v >= A) {
+      L.push('O rio está perto de transbordar. Guarde documentos e remédios num saco plástico, em lugar alto.');
+      L.push('Combine com a família para onde ir se a água subir.');
+    } else if (At != null && v >= At) {
+      L.push('O rio está mais alto que o normal. Fique de olho, principalmente se chover forte.');
+    } else {
+      L.push('O rio está no nível normal. Não precisa fazer nada agora.');
+    }
+    return L;
+  }
+  function resumoChuva(lista) {
+    const rec = lista.filter(p => p.t && Date.now() - p.t < 2 * H);
+    if (!rec.length) return 'Sem informação de chuva neste momento.';
+    const forca = mm => mm >= 10 ? 'chuva forte' : mm >= 2.5 ? 'chuva moderada' : 'chuva fraca';
+    const nomes = ps => ps.map(p => `${p.nome}: ${forca(p.acc1h)}`).join('; ');
+    const cidade = rec.filter(p => p.grupo === 'cidade' && (p.acc1h ?? 0) >= 1);
+    const acima = rec.filter(p => p.grupo === 'rio acima' && (p.acc1h ?? 0) >= 1);
+    const frases = [];
+    if (cidade.length) frases.push(`Está chovendo na cidade (${nomes(cidade)}). Chuva forte aqui faz o rio subir em cerca de 1 hora.`);
+    if (acima.length) frases.push(`Está chovendo rio acima, ao norte da cidade (${nomes(acima)}). Essa água chega ao Industrial em algumas horas.`);
+    if (frases.length) return frases.join(' ');
+    return rec.some(p => (p.acc1h ?? 0) >= 0.2)
+      ? 'Só uma garoa fraca na última hora. Isso quase não muda o rio.'
+      : 'Não choveu na última hora nos medidores perto do Industrial.';
+  }
+
+  // ---------- desenho ----------
   function ondaPath(per, amp, aberta) {
-    let d = `M-200 0`, s = -1;
-    for (let x = -200; x < 1000; x += per / 2) { d += ` Q${x + per / 4} ${s * amp} ${x + per / 2} 0`; s = -s; }
-    return aberta ? d : d + ' L1000 30 L-200 30 Z';
+    let d = 'M-200 0', s = -1;
+    for (let x = -200; x < 800; x += per / 2) { d += ` Q${x + per / 4} ${s * amp} ${x + per / 2} 0`; s = -s; }
+    return aberta ? d : d + ' L800 30 L-200 30 Z';
   }
   function construirCena(maxM, cotas, nivelInicial) {
     const svg = $('cena'); svg.textContent = '';
-    const W = 800, Y0 = 412, YT = 36, s = (Y0 - YT) / maxM;
+    const W = 600, Y0 = 404, YT = 30, s = (Y0 - YT) / maxM;
     const y = m => Y0 - m * s; Y = y; T = cotas.transbordamento ?? 2.77;
+    const R = minhaRua ?? T, yr = y(R), yo = y(T + 0.12);
     const defs = el('defs', {}, svg);
     const g = el('linearGradient', {id: 'ceu', x1: 0, y1: 0, x2: 0, y2: 1}, defs);
     el('stop', {offset: '0', style: 'stop-color:var(--sky1)'}, g);
     el('stop', {offset: '1', style: 'stop-color:var(--sky2)'}, g);
-    el('rect', {x: 0, y: 0, width: W, height: 440, fill: 'url(#ceu)'}, svg);
-    const R = minhaRua ?? T;          // altura da rua do Industrial na régua
-    const yr = y(R), yo = y(T + 0.12); // rua do Industrial e outra margem
-    el('path', {class: 'morro', d: `M0 ${yr - 60} C120 ${yr - 120} 230 ${yr - 50} 340 ${yr - 85} S560 ${yr - 140} 690 ${yr - 80} S800 ${yr - 100} 800 ${yr - 100} L800 440 L0 440Z`}, svg);
-    // casas do Industrial em escala: térrea de 3 m, porta de 2,1 m
-    tx({x: 78, y: y(R + 4.3), class: 'cena-rot'}, 'Bairro Industrial', svg);
-    for (const [x, w, hm, b] of [[80, 104, 3.0, ''], [194, 104, 3.2, 'b']]) {
-      const h = hm * s;
-      el('rect', {x, y: yr - h, width: w, height: h, class: 'casa ' + b}, svg);
-      el('path', {class: 'telhado', d: `M${x - 6} ${yr - h} L${x + w / 2} ${yr - h - 0.9 * s} L${x + w + 6} ${yr - h} Z`}, svg);
-      el('rect', {x: x + 12, y: y(R + 2.1), width: 0.8 * s, height: 2.1 * s, class: 'porta'}, svg);
-      el('rect', {x: x + w - 12 - 0.9 * s, y: y(R + 2.1), width: 0.9 * s, height: 1.0 * s, class: 'janela'}, svg);
-    }
+    el('rect', {x: 0, y: 0, width: W, height: 420, fill: 'url(#ceu)'}, svg);
+    el('path', {class: 'morro', d: `M0 ${yr - 50} C90 ${yr - 110} 170 ${yr - 40} 250 ${yr - 75} S420 ${yr - 125} 520 ${yr - 70} S600 ${yr - 90} 600 ${yr - 90} L600 420 L0 420Z`}, svg);
+    // casa térrea em escala: 3 m de altura, porta de 2,1 m
+    tx({x: 10, y: y(R + 4.3), class: 'cena-rot'}, 'Bairro Industrial', svg);
+    const cx = 56, cw = Math.min(3.4 * s, 168), ch = 3 * s;
+    el('rect', {x: cx, y: yr - ch, width: cw, height: ch, class: 'casa'}, svg);
+    el('path', {class: 'telhado', d: `M${cx - 8} ${yr - ch} L${cx + cw / 2} ${yr - ch - 0.9 * s} L${cx + cw + 8} ${yr - ch} Z`}, svg);
+    el('rect', {x: cx + 0.35 * s, y: y(R + 2.1), width: 0.8 * s, height: 2.1 * s, class: 'porta'}, svg);
+    el('rect', {x: cx + cw - 0.35 * s - 1.1 * s, y: y(R + 2.1), width: 1.1 * s, height: 1.0 * s, class: 'janela'}, svg);
     // árvores na outra margem
-    for (const [x, r] of [[640, 20], [700, 26], [760, 18]]) {
-      el('rect', {x: x - 3, y: yo - 50, width: 6, height: 50, class: 'tronco'}, svg);
-      el('circle', {cx: x, cy: yo - 56 - r * 0.6, r, class: 'copa'}, svg);
+    for (const [x, r] of [[478, 18], [528, 24], [578, 16]]) {
+      el('rect', {x: x - 3, y: yo - 48, width: 6, height: 48, class: 'tronco'}, svg);
+      el('circle', {cx: x, cy: yo - 54 - r * 0.6, r, class: 'copa'}, svg);
     }
-    tx({x: 790, y: y(R + 4.3), 'text-anchor': 'end', class: 'cena-rot'}, 'Outra margem', svg);
+    tx({x: 592, y: y(R + 4.3), 'text-anchor': 'end', class: 'cena-rot'}, 'Outra margem', svg);
     // água
     const ag = el('g', {id: 'agua', class: 'agua'}, svg);
     ag.style.transform = `translateY(${y(nivelInicial)}px)`;
-    const tras = el('g', {class: 'tras'}, ag); el('path', {d: ondaPath(120, 3)}, tras).setAttribute('transform', 'translate(0,-3)');
-    const frente = el('g', {class: 'frente'}, ag); el('path', {d: ondaPath(80, 4)}, frente); el('path', {d: ondaPath(80, 4, true), class: 'crista'}, frente);
-    el('rect', {x: -200, y: 20, width: 1200, height: 700, class: 'corpo'}, ag);
+    const tras = el('g', {class: 'tras'}, ag);
+    el('path', {d: ondaPath(120, 3), transform: 'translate(0,-3)'}, tras);
+    const frente = el('g', {class: 'frente'}, ag);
+    el('path', {d: ondaPath(80, 4)}, frente);
+    el('path', {d: ondaPath(80, 4, true), class: 'crista'}, frente);
+    el('rect', {x: -200, y: 20, width: 1000, height: 700, class: 'corpo'}, ag);
     // terreno por cima da água
-    const P = [[0, R + 1.3], [45, R + 1.05], [72, R], [302, R], [318, R * 0.72], [338, R * 0.35], [356, 0.12], [450, 0.04], [545, 0.12], [562, T * 0.35], [580, T * 0.72], [598, T + 0.12], [800, T + 0.12]];
+    const P = [[0, R + 1.3], [30, R + 1.05], [48, R], [228, R], [240, R * 0.72], [254, R * 0.35], [268, 0.12], [340, 0.04], [412, 0.12], [426, T * 0.35], [440, T * 0.72], [454, T + 0.12], [600, T + 0.12]];
     let d = `M${P[0][0]} ${y(P[0][1])}`;
     for (const [x, m] of P.slice(1)) d += ` L${x} ${y(m)}`;
-    el('path', {class: 'terra', d: d + ' L800 450 L0 450 Z'}, svg);
-    el('rect', {x: 72, y: yr + 1.5, width: 230, height: 7, class: 'rua'}, svg);
-    // linhas de cota
-    const linhas = [[cotas.atencao, 'atenção', 'c-atencao'], [cotas.alerta, 'alerta', 'c-alerta'], [cotas.transbordamento, 'transbordamento', 'c-transb']];
-    if (minhaRua != null) linhas.push([minhaRua, 'sua rua', 'c-rua']);
-    for (const [m, nome, cls] of linhas) {
-      if (m == null) continue;
-      const cheia = cls === 'c-rua' || cls === 'c-transb';
-      el('line', {x1: cheia ? 0 : 330, x2: cheia ? 800 : 572, y1: y(m), y2: y(m), class: 'cota ' + cls}, svg);
-      tx({x: cheia ? 792 : 566, y: y(m) - 6, 'text-anchor': 'end', class: 'cota-rot ' + cls}, `${nome} ${m2(m)} m`, svg);
+    el('path', {class: 'terra', d: d + ' L600 430 L0 430 Z'}, svg);
+    el('rect', {x: 48, y: yr + 1.5, width: 180, height: 7, class: 'asfalto'}, svg);
+    // margem e sua rua
+    el('line', {x1: 0, x2: W, y1: y(T), y2: y(T), class: 'linha-cota l-margem'}, svg);
+    tx({x: 592, y: y(T) - 8, 'text-anchor': 'end', class: 'cota-rot l-margem'}, `margem ${m2(T)} m`, svg);
+    if (minhaRua != null) {
+      el('line', {x1: 0, x2: W, y1: y(minhaRua), y2: y(minhaRua), class: 'linha-cota l-rua'}, svg);
+      tx({x: 8, y: y(minhaRua) - 8, class: 'cota-rot l-rua'}, `sua rua ${m2(minhaRua)} m`, svg);
     }
-    // régua linimétrica
-    const topo = Math.floor(maxM), RX = 372, RW = 24;
+    // régua de medição
+    const topo = Math.floor(maxM), RX = 276, RW = 24;
     el('rect', {x: RX, y: y(topo), width: RW, height: y(0) - y(topo), class: 'regua-fundo'}, svg);
-    for (let i = 0; i < topo * 10; i++) {
-      if (i % 2 === 0) el('rect', {x: RX, y: y((i + 1) / 10), width: RW / 2, height: s / 10, class: 'regua-bloco'}, svg);
-    }
+    for (let i = 0; i < topo * 10; i += 2) el('rect', {x: RX, y: y((i + 1) / 10), width: RW / 2, height: s / 10, class: 'regua-bloco'}, svg);
     for (let m = 1; m <= topo; m++) {
       el('rect', {x: RX, y: y(m) - 1.5, width: RW, height: 3, class: 'regua-metro'}, svg);
-      tx({x: RX - 6, y: y(m) + 5, 'text-anchor': 'end', class: 'regua-num'}, String(m), svg);
+      tx({x: RX - 6, y: y(m) + 7, 'text-anchor': 'end', class: 'regua-num'}, String(m), svg);
     }
-    // marcador do nível
+    // marcador "rio agora"
     const mk = el('g', {id: 'marca', class: 'marca'}, svg);
     mk.style.transform = `translateY(${y(nivelInicial)}px)`;
-    el('path', {d: `M${RX + RW + 2} 0 L${RX + RW + 12} -8 L${RX + RW + 12} 8 Z`, class: 'marca-caixa'}, mk);
-    el('rect', {x: RX + RW + 12, y: -14, width: 82, height: 28, rx: 5, class: 'marca-caixa'}, mk);
-    tx({id: 'marcaTxt', x: RX + RW + 53, y: 5, 'text-anchor': 'middle', class: 'marca-txt'}, '', mk);
+    el('path', {d: `M${RX + RW + 2} 0 L${RX + RW + 14} -9 L${RX + RW + 14} 9 Z`, class: 'marca-caixa'}, mk);
+    el('rect', {x: RX + RW + 14, y: -17, width: 132, height: 34, rx: 6, class: 'marca-caixa'}, mk);
+    tx({id: 'marcaTxt', x: RX + RW + 80, y: 7, 'text-anchor': 'middle', class: 'marca-txt'}, '', mk);
   }
   function moverAgua(v) {
     const yv = Y(v);
     $('agua').style.transform = `translateY(${yv}px)`;
     $('marca').style.transform = `translateY(${yv}px)`;
-    $('marcaTxt').textContent = `${m2(v)} m`;
+    $('marcaTxt').textContent = `rio: ${m2(v)} m`;
     $('agua').classList.toggle('cheia', T != null && v >= T);
+  }
+
+  // ---------- semáforo ----------
+  function semaforo(v, cotas) {
+    const Tm = cotas.transbordamento ?? 2.77, At = Math.min(cotas.atencao ?? Tm * 0.6, Tm);
+    const max = Math.max(Tm + 1.5, v + 0.6, (minhaRua || 0) + 0.5);
+    const pct = x => Math.max(0, Math.min(100, x / max * 100));
+    const a = pct(At), b = pct(Tm) - pct(At), c = 100 - pct(Tm);
+    for (const [ids, w] of [[['zOk', 'nOk'], a], [['zAt', 'nAt'], b], [['zTr', 'nTr'], c]]) for (const id of ids) $(id).style.flexBasis = w + '%';
+    const p = pct(v), pt = $('ponteiro');
+    pt.style.left = p + '%';
+    pt.className = 'ponteiro' + (p < 18 ? ' esq' : p > 82 ? ' dir' : '');
+    $('ponteiroTxt').textContent = `agora: ${m2(v)} m`;
   }
 
   // ---------- gráfico ----------
   function grafico(pts, chuva, cotas) {
     const svg = $('graf'); svg.textContent = '';
-    const W = 800, HH = 250, L = 46, R = 58, TP = 66, B = 28;
+    const W = 800, HH = 260, L = 52, R = 70, TP = 70, B = 30;
     const fim = pts[pts.length - 1].t, ini = fim - 24 * H;
     const vis = pts.filter(p => p.t >= ini);
+    if (vis.length < 2) return;
     const maxV = Math.max(...vis.map(p => p.v), cotas.transbordamento || 0, minhaRua || 0);
     const maxY = Math.max(3, Math.ceil(maxV + 0.3));
     const x = t => L + (t - ini) / (fim - ini) * (W - L - R);
     const y = v => HH - B - (v / maxY) * (HH - B - TP);
     for (let m = 0; m <= maxY; m++) {
       el('line', {x1: L, x2: W - R, y1: y(m), y2: y(m), class: 'grade'}, svg);
-      tx({x: L - 8, y: y(m) + 4, 'text-anchor': 'end', class: 'eixo'}, `${m} m`, svg);
+      tx({x: L - 8, y: y(m) + 5, 'text-anchor': 'end', class: 'eixo'}, `${m} m`, svg);
     }
     for (let t = Math.ceil(ini / (3 * H)) * 3 * H; t <= fim; t += 3 * H) {
       el('line', {x1: x(t), x2: x(t), y1: HH - B, y2: HH - B + 5, class: 'grade'}, svg);
-      tx({x: x(t), y: HH - 8, 'text-anchor': 'middle', class: 'eixo'}, hora(t).slice(0, 2) + 'h', svg);
+      tx({x: x(t), y: HH - 8, 'text-anchor': 'middle', class: 'eixo'}, hm(t), svg);
     }
-    // chuva pendurada no topo
     const ch = chuva.filter(c => c.t >= ini - H);
     const maxR = Math.max(20, ...ch.map(c => c.mm));
     const bw = (W - L - R) / 24 * 0.7;
-    tx({x: L - 8, y: 20, 'text-anchor': 'end', class: 'eixo'}, 'mm', svg);
+    tx({x: L - 8, y: 22, 'text-anchor': 'end', class: 'eixo'}, 'chuva', svg);
     for (const c of ch) {
       if (c.mm <= 0) continue;
       const h = c.mm / maxR * 40, cx = x(c.t - H / 2);
       if (cx < L) continue;
       el('rect', {x: cx - bw / 2, y: 8, width: bw, height: h, class: 'barra'}, svg);
-      if (c.mm >= 5) tx({x: cx, y: 8 + h + 13, 'text-anchor': 'middle', class: 'eixo'}, n0(c.mm), svg);
+      if (c.mm >= 5) tx({x: cx, y: 8 + h + 15, 'text-anchor': 'middle', class: 'eixo'}, `${n0(c.mm)} mm`, svg);
     }
-    // cotas
-    for (const [m, nome, cls] of [[cotas.transbordamento, 'transb.', 'c-transb'], [minhaRua, 'sua rua', 'c-rua']]) {
+    for (const [m, nome, cls] of [[cotas.transbordamento, 'margem', 'l-margem'], [minhaRua, 'sua rua', 'l-rua']]) {
       if (m == null || m > maxY) continue;
-      el('line', {x1: L, x2: W - R, y1: y(m), y2: y(m), class: 'cota ' + cls}, svg);
-      tx({x: W - R + 4, y: y(m) + 4, class: 'cota-rot ' + cls}, nome, svg);
+      el('line', {x1: L, x2: W - R, y1: y(m), y2: y(m), class: 'linha-cota ' + cls}, svg);
+      tx({x: W - R + 6, y: y(m) + 5, class: 'g-rot ' + cls}, nome, svg);
     }
-    // nível
     let d = `M${x(vis[0].t)} ${y(0)}`;
     for (const p of vis) d += ` L${x(p.t)} ${y(p.v)}`;
     el('path', {d: d + ` L${x(fim)} ${y(0)} Z`, class: 'area'}, svg);
     el('path', {d: 'M' + vis.map(p => `${x(p.t)} ${y(p.v)}`).join(' L'), class: 'linha-niv'}, svg);
     const ult = vis[vis.length - 1];
-    el('circle', {cx: x(ult.t), cy: y(ult.v), r: 5.5, class: 'ponto-fim'}, svg);
-    tx({x: x(ult.t) + 9, y: y(ult.v) - 9, class: 'fim-txt'}, m2(ult.v), svg);
-    // leitura sob o dedo/mouse
+    el('circle', {cx: x(ult.t), cy: y(ult.v), r: 6, class: 'ponto-fim'}, svg);
+    tx({x: x(ult.t) - 6, y: y(ult.v) - 12, 'text-anchor': 'end', class: 'fim-txt'}, `${m2(ult.v)} m`, svg);
     const guia = el('g', {visibility: 'hidden'}, svg);
     const gl = el('line', {y1: TP - 6, y2: HH - B, class: 'guia-linha'}, guia);
-    const gp = el('circle', {r: 4.5, class: 'guia-ponto'}, guia);
+    const gp = el('circle', {r: 5, class: 'guia-ponto'}, guia);
     const gt = tx({class: 'guia-txt'}, '', guia);
     const cap = el('rect', {x: L, y: 0, width: W - L - R, height: HH, fill: 'transparent'}, svg);
     const mover = ev => {
@@ -426,9 +534,9 @@ footer strong{color:var(--ink)}
       const bx = x(best.t), by = y(best.v);
       gl.setAttribute('x1', bx); gl.setAttribute('x2', bx);
       gp.setAttribute('cx', bx); gp.setAttribute('cy', by);
-      gt.textContent = `${hora(best.t)} · ${m2(best.v)} m`;
+      gt.textContent = `${hm(best.t)}: ${m2(best.v)} m`;
       const dir = bx > W / 2;
-      gt.setAttribute('x', dir ? bx - 10 : bx + 10); gt.setAttribute('y', Math.max(TP + 6, by - 12));
+      gt.setAttribute('x', dir ? bx - 10 : bx + 10); gt.setAttribute('y', Math.max(TP + 8, by - 14));
       gt.setAttribute('text-anchor', dir ? 'end' : 'start');
       guia.setAttribute('visibility', 'visible');
     };
@@ -437,21 +545,21 @@ footer strong{color:var(--ink)}
     cap.addEventListener('pointerleave', () => guia.setAttribute('visibility', 'hidden'));
   }
 
-  // ---------- chuva ----------
+  // ---------- chuva por medidor ----------
   function chuvas(lista) {
     const box = $('pluvios'); box.textContent = '';
     for (const p of lista) {
-      const c = document.createElement('div'); c.className = 'card pluvio';
+      const c = document.createElement('div'); c.className = 'pluvio';
       const velho = !p.t || Date.now() - p.t > 2 * H;
       const v1 = p.acc1h ?? 0;
-      if (velho) c.classList.add('velho'); else if (v1 >= 10) c.classList.add('forte');
+      if (!velho && v1 >= 10) c.classList.add('forte');
       const add = (cls, s) => { const e = document.createElement('p'); e.className = cls; e.textContent = s; c.appendChild(e); return e; };
-      add('grupo', p.grupo);
+      add('grupo', p.grupo === 'rio acima' ? 'Rio acima (norte)' : 'Na cidade');
       add('nome', p.nome);
       const v = add('v1', velho ? '—' : n1(v1));
-      const sm = document.createElement('small'); sm.textContent = velho ? ' sem dado recente' : ' mm na última hora'; v.appendChild(sm);
-      if (!velho) add('det', `3h: ${n1(p.acc3h ?? 0)} mm · 6h: ${n1(p.acc6h ?? 0)} mm`);
-      add('quando', p.t ? `leitura das ${hora(p.t)}` : 'sem leitura');
+      const sm = document.createElement('small'); sm.textContent = velho ? ' sem medição recente' : ' mm na última hora'; v.appendChild(sm);
+      if (!velho) add('det', `Últimas 3 horas: ${n1(p.acc3h ?? 0)} mm`);
+      add('quando', p.t ? `Medido às ${hm(p.t)}` : 'Sem medição');
       box.appendChild(c);
     }
   }
@@ -465,7 +573,7 @@ footer strong{color:var(--ink)}
         const o = audio.createOscillator(), g = audio.createGain();
         o.frequency.value = 880; o.connect(g); g.connect(audio.destination);
         g.gain.setValueAtTime(0.0001, t + i * 0.5);
-        g.gain.exponentialRampToValueAtTime(0.35, t + i * 0.5 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.4, t + i * 0.5 + 0.02);
         g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.5 + 0.35);
         o.start(t + i * 0.5); o.stop(t + i * 0.5 + 0.4);
       }
@@ -477,63 +585,75 @@ footer strong{color:var(--ink)}
     if (alarmeOn) bip();
   }
 
-  // ---------- render ----------
+  // ---------- montar a página ----------
   function render() {
     if (!D) return;
     const aviso = $('aviso');
-    if (!D.ok || !D.nivel.length) {
+    if (!D.ok || !D.nivel || !D.nivel.length) {
       aviso.hidden = false;
-      aviso.textContent = D.erro ? `Não consegui buscar o nível no Cemaden: ${D.erro}. Tento de novo em 5 minutos.` : 'Buscando o primeiro dado do Cemaden…';
+      aviso.textContent = D.erro ? 'Não consegui pegar a medição do rio agora. A página tenta de novo sozinha.' : 'Buscando a primeira medição do rio…';
       return;
     }
     const pts = D.nivel, last = pts[pts.length - 1], v = last.v, cotas = D.cotas || {};
     const {r, r0} = ritmos(pts);
     const est = estadoDe(r);
-    const idade = (Date.now() - last.t) / 60000;
-    const pico = pts.reduce((a, b) => (b.t >= last.t - 24 * H && b.v > a.v ? b : a), pts[0]);
+    const idade = Math.max(0, (Date.now() - last.t) / 60000);
 
-    // avisos de dados
-    if (D.erro) { aviso.hidden = false; aviso.textContent = `Parte dos dados não veio do Cemaden agora (${D.erro}). Mostrando a última leitura que tenho.`; }
-    else if (idade > 75) { aviso.hidden = false; aviso.textContent = `A estação não manda leitura nova há ${n0(idade)} minutos. Pode ser falha da estação. Confira os avisos da Defesa Civil.`; }
+    if (idade > 75) { aviso.hidden = false; aviso.textContent = `A última medição do rio é de ${n0(idade)} minutos atrás. A estação pode estar com problema. Na dúvida, ligue para a Defesa Civil (199).`; }
+    else if (D.erro) { aviso.hidden = false; aviso.textContent = 'Parte das informações de chuva não chegou agora. A altura do rio está certa.'; }
     else aviso.hidden = true;
 
-    // cena
-    const ruaM = minhaRua ?? cotas.transbordamento ?? 2.77;
+    // resposta principal
+    const st = $('status');
+    st.className = 'status ' + (est || '');
+    $('statusIcone').innerHTML = ICONES[est || 'espera'];
+    $('statusTitulo').textContent = est === 'subindo' ? 'O rio está subindo' : est === 'descendo' ? 'O rio está baixando' : est === 'estavel' ? 'O rio está parado' : 'Aguardando medições';
+    $('statusSub').textContent = est === 'estavel' ? 'Quase não mudou na última hora.'
+      : est ? `${velocidade(Math.abs(r))}: cerca de ${n0(Math.abs(r))} centímetros por hora.` : '';
+
+    // altura agora
+    const Tm = cotas.transbordamento;
+    $('nivel').textContent = m2(v);
+    $('nivelBox').className = 'nivel' + (Tm != null && v >= Tm ? ' perigo' : '');
+    $('vsMargem').textContent = Tm == null ? ''
+      : v >= Tm ? `Está ${m2(v - Tm)} m acima da margem. O rio está transbordando.`
+      : cotas.alerta != null && v >= cotas.alerta ? `Falta ${m2(Tm - v)} m para transbordar.`
+      : cotas.atencao != null && v >= cotas.atencao ? `Mais alto que o normal. Faltam ${m2(Tm - v)} m para transbordar.`
+      : 'Nível normal.';
+    $('medido').textContent = `Medido às ${hm(last.t)} (há ${n0(idade)} minutos).`;
+    $('atualizado').textContent = `Página atualizada às ${hm(D.buscado_em)}. Ela se atualiza sozinha.`;
+    semaforo(v, cotas);
+
+    // desenho
+    const pico = pts.reduce((a, b) => (b.t >= last.t - 24 * H && b.v > a.v ? b : a), pts[0]);
+    const ruaM = minhaRua ?? Tm ?? 2.77;
     const maxM = Math.max(6, Math.ceil(Math.max(pico.v + 1, v + 1, ruaM + 4.4)));
     $('legendaCena').textContent = minhaRua != null
-      ? `Desenho em escala: a rua está na altura que você salvou (${m2(minhaRua)} m na régua). Casa térrea de 3 m e porta de 2,1 m.`
-      : `Desenho em escala: a rua está na altura do transbordamento da régua (${m2(ruaM)} m), que pode não ser a da sua rua. Salve a sua em “Minha rua” para o desenho usar o seu nível. Casa térrea de 3 m e porta de 2,1 m.`;
-    const chave = [maxM, cotas.atencao, cotas.alerta, cotas.transbordamento, minhaRua].join('|');
+      ? `A linha azul é a sua rua (${m2(minhaRua)} m). A linha vermelha é a margem do rio. Casa desenhada no tamanho real: 3 metros de altura.`
+      : `A linha vermelha é a margem do rio: acima dela, o rio transborda. A casa está desenhada no tamanho real (3 metros de altura), na altura da margem. A sua rua pode ser mais alta ou mais baixa.`;
+    const chave = [maxM, cotas.transbordamento, minhaRua].join('|');
     if (chave !== chaveCena) {
       construirCena(maxM, cotas, chaveCena ? (nivelAnt ?? v) : 0);
       chaveCena = chave;
       requestAnimationFrame(() => requestAnimationFrame(() => moverAgua(v)));
     } else moverAgua(v);
 
-    // leitura
-    $('nivel').textContent = m2(v);
-    const T2 = cotas.transbordamento;
-    $('nivelBox').className = 'nivel ' + (T2 != null && v >= T2 ? 'c-bad' : cotas.alerta != null && v >= cotas.alerta ? 'c-warn' : '');
-    const chip = $('chip');
-    chip.className = 'chip ' + (est || '');
-    chip.textContent = est === 'subindo' ? `▲ Subindo ${n0(r)} cm/h` : est === 'descendo' ? `▼ Descendo ${n0(-r)} cm/h` : est === 'estavel' ? '■ Quase parado' : 'sem ritmo ainda';
-    $('vsCota').textContent = T2 == null ? '' : v >= T2 ? `${m2(v - T2)} m acima do nível de transbordamento (${m2(T2)} m).` : `${m2(T2 - v)} m abaixo do nível de transbordamento (${m2(T2)} m).`;
-    $('estimativa').textContent = estimativa(v, r, r0, last, cotas);
-    $('pico').textContent = `${m2(pico.v)} m às ${hora(pico.t)}`;
-    $('ultima').textContent = `${hora(last.t)} (há ${n0(Math.max(0, idade))} min)`;
-    $('ritmoAnt').textContent = r0 == null ? '–' : `${r0 > 0 ? '+' : ''}${n0(r0)} cm/h`;
-    $('atualizado').textContent = `Cemaden consultado às ${hora(D.buscado_em)} · atualiza sozinho a cada ${Math.round((D.intervalo_s || 300) / 60)} min`;
-    $('dot').classList.toggle('parado', idade > 75 || !!D.erro);
-    document.title = `${est === 'subindo' ? '▲' : est === 'descendo' ? '▼' : '■'} ${m2(v)} m · Régua do Industrial`;
+    // textos
+    $('previsao').textContent = previsao(v, est, r, r0, last, cotas);
+    const ul = $('fazer'); ul.textContent = '';
+    for (const s of oQueFazer(v, est, cotas)) { const li = document.createElement('li'); li.textContent = s; ul.appendChild(li); }
+    $('chuvaResumo').textContent = resumoChuva(D.pluvios || []);
+    document.title = `${est === 'subindo' ? 'Subindo' : est === 'descendo' ? 'Baixando' : 'Parado'} ${m2(v)} m · Régua do Industrial`;
 
+    // detalhes
     grafico(pts, D.chuva_rio || [], cotas);
     chuvas(D.pluvios || []);
 
-    // alarmes só quando chega leitura nova
+    // alarme: só quando chega medição nova
     if (last.t !== ultimoT) {
       if (ultimoT != null) {
-        if (est === 'subindo' && estadoAnt !== 'subindo') disparar(`O rio voltou a subir (${m2(v)} m às ${hora(last.t)}).`);
-        if (minhaRua != null && nivelAnt != null && nivelAnt < minhaRua && v >= minhaRua) disparar(`O rio passou do nível da sua rua (${m2(v)} m às ${hora(last.t)}).`);
+        if (est === 'subindo' && estadoAnt !== 'subindo') disparar(`Atenção: o rio voltou a subir. Está em ${m2(v)} m (${hm(last.t)}).`);
+        if (minhaRua != null && nivelAnt != null && nivelAnt < minhaRua && v >= minhaRua) disparar(`Atenção: o rio chegou na altura da sua rua (${m2(v)} m às ${hm(last.t)}).`);
       }
       ultimoT = last.t; estadoAnt = est; nivelAnt = v;
     }
@@ -546,14 +666,13 @@ footer strong{color:var(--ink)}
       D = await resp.json();
     } catch (e) {
       const aviso = $('aviso'); aviso.hidden = false;
-      aviso.textContent = 'Não consegui carregar os dados agora. Confira a internet; a página tenta de novo em 1 minuto.';
-      $('dot').classList.add('parado');
+      aviso.textContent = 'Não consegui carregar as informações. Confira a internet do celular. A página tenta de novo em 1 minuto.';
       return;
     }
     render();
   }
 
-  // ---------- controles ----------
+  // ---------- botões ----------
   if (minhaRua != null) $('minhaRua').value = m2(minhaRua);
   $('salvarRua').addEventListener('click', () => {
     const v = parseFloat($('minhaRua').value.replace(',', '.'));
@@ -566,15 +685,16 @@ footer strong{color:var(--ink)}
   $('alarme').addEventListener('click', () => {
     alarmeOn = !alarmeOn;
     $('alarme').classList.toggle('on', alarmeOn);
-    $('alarme').textContent = alarmeOn ? 'Alarme ligado' : 'Ativar alarme sonoro';
-    $('alarmeInfo').textContent = alarmeOn ? 'Você ouviu um bipe de teste. Ele toca de novo se o rio voltar a subir ou passar da sua rua. Deixe a página aberta.' : 'Toca se o rio voltar a subir ou passar do nível da sua rua. Deixe a página aberta.';
+    $('alarme').textContent = alarmeOn ? 'Alarme ligado' : 'Ligar o alarme';
+    $('alarmeInfo').textContent = alarmeOn
+      ? 'Você ouviu 3 apitos de teste. O celular apita de novo se o rio voltar a subir. Deixe esta página aberta e a tela ligada.'
+      : 'O celular apita se o rio voltar a subir. Só funciona com esta página aberta e a tela ligada.';
     if (alarmeOn) bip();
   });
   $('fecharAlerta').addEventListener('click', () => { $('alerta').hidden = true; });
 
   buscar();
   setInterval(buscar, 60000);
-  setInterval(render, 60000 * 5); // atualiza "há X min" mesmo sem dado novo
 })();
 </script>
 </body>

@@ -1,13 +1,15 @@
 # Régua do Industrial
 
-Acompanha o nível do **Rio Paraibuna** perto do **Bairro Industrial, em Juiz de Fora (MG)**, com dados do Cemaden. A página mostra:
+Acompanha o nível do **Rio Paraibuna** perto do **Bairro Industrial, em Juiz de Fora (MG)**, com dados do Cemaden. A página foi feita para qualquer pessoa entender de relance, com letras grandes e linguagem simples:
 
-- um desenho animado do rio contra uma régua, com as casas da margem em escala;
-- se o rio está subindo, descendo ou parado, e quantos centímetros por hora;
-- uma estimativa simples de quando ele para de subir ou volta a ficar abaixo do transbordamento;
-- o gráfico das últimas 24 horas, com a chuva de cada hora;
-- a chuva agora rio acima (Chapéu d'Uvas, Distrito Industrial) e na cidade;
-- "Minha rua": você salva a altura da régua em que a água chega na sua rua, e o desenho, a estimativa e o alarme passam a usar esse número.
+- a resposta logo no topo: **o rio está subindo, baixando ou parado**, e se está rápido ou devagar;
+- a altura do rio agora, numa faixa de cores (normal, atenção, transborda);
+- um desenho animado do rio contra uma régua, com uma casa em tamanho real na margem;
+- "E daqui para frente?": uma previsão simples de quando o rio para de subir ou volta para dentro da margem;
+- "O que fazer agora", conforme a altura do rio, e botões para ligar 199 e 193;
+- se está chovendo na cidade ou rio acima;
+- "A sua rua": você salva a altura do rio em que a água chega na sua rua, e a página passa a usar esse número;
+- em "Mais detalhes": o gráfico das últimas 24 horas e a chuva em cada medidor.
 
 **Site:** https://nathang546-cmyk.github.io/regua-industrial/
 
