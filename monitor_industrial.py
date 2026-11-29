@@ -33,6 +33,10 @@ PLUVIOS = [  # (id Cemaden, nome, grupo)
     (6625, "Estação do rio", "cidade"),
     (3577, "Centro", "cidade"),
 ]
+# Previsao de chuva (Open-Meteo, gratuita e sem chave): cidade e rio acima (regiao de Chapeu d'Uvas)
+PREV_URL = ("https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}"
+            "&hourly=precipitation,precipitation_probability&forecast_days=2&timeformat=unixtime")
+PREV_PONTOS = [("cidade", -21.76, -43.35), ("acima", -21.60, -43.50)]
 INTERVALO = 300  # segundos entre buscas
 AQUI = os.path.dirname(os.path.abspath(__file__))
 CABECALHO = {"User-Agent": "monitor-paraibuna/1.0"}
@@ -48,6 +52,7 @@ estado = {
     "estacao": None,
     "chuva_rio": [],
     "pluvios": [],
+    "previsao_chuva": None,
 }
 trava = threading.Lock()
 
@@ -122,6 +127,21 @@ def buscar_pluvios():
     return out
 
 
+def buscar_previsao_chuva():
+    """Chuva prevista hora a hora (mm na hora que termina em t) para as proximas ~36 h."""
+    agora = time.time() * 1000
+    out = {}
+    for nome, lat, lon in PREV_PONTOS:
+        h = baixar_json(PREV_URL.format(lat=lat, lon=lon)).get("hourly", {})
+        serie = []
+        for t, mm, prob in zip(h.get("time", []), h.get("precipitation", []), h.get("precipitation_probability", [])):
+            t_ms = int(t) * 1000
+            if agora - 3 * 3600 * 1000 <= t_ms <= agora + 36 * 3600 * 1000:
+                serie.append({"t": t_ms, "mm": round(num(mm) or 0.0, 1), "prob": num(prob)})
+        out[nome] = serie
+    return out
+
+
 def atualizar():
     novo, erros = {}, []
     try:
@@ -136,6 +156,10 @@ def atualizar():
         novo["pluvios"] = buscar_pluvios()
     except Exception as e:  # noqa: BLE001
         erros.append(f"pluviometros ({e})")
+    try:
+        novo["previsao_chuva"] = buscar_previsao_chuva()
+    except Exception as e:  # noqa: BLE001
+        erros.append(f"previsao de chuva ({e})")
     agora = int(time.time() * 1000)
     with trava:
         estado.update(novo)

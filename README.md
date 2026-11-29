@@ -1,15 +1,16 @@
-# Régua do Industrial
+# Água no Industrial
 
-Acompanha o nível do **Rio Paraibuna** perto do **Bairro Industrial, em Juiz de Fora (MG)**, com dados do Cemaden. A página foi feita para qualquer pessoa entender de relance, com letras grandes e linguagem simples:
+Mostra a água no **Bairro Industrial, em Juiz de Fora (MG)**, com a medição do Rio Paraibuna feita pelo Cemaden e uma previsão para as próximas 24 horas. Feita para qualquer pessoa entender de relance:
 
-- a resposta logo no topo: **o rio está subindo, baixando ou parado**, e se está rápido ou devagar;
-- a altura do rio agora, numa faixa de cores (normal, atenção, transborda);
-- um desenho animado do rio contra uma régua, com uma casa em tamanho real na margem;
-- "E daqui para frente?": uma previsão simples de quando o rio para de subir ou volta para dentro da margem;
-- "O que fazer agora", conforme a altura do rio, e botões para ligar 199 e 193;
-- se está chovendo na cidade ou rio acima;
-- "A sua rua": você salva a altura do rio em que a água chega na sua rua, e a página passa a usar esse número;
-- em "Mais detalhes": o gráfico das últimas 24 horas e a chuva em cada medidor.
+- a resposta logo no topo: **a água está subindo, baixando ou parada**, e se é rápido ou devagar;
+- uma cena da rua, com casas e uma pessoa em tamanho real, mostrando até onde a água chega. Dá para tocar nos horários (11h, 14h, amanhã 8h…) e ver como a água deve estar;
+- "Previsão da água": quando o rio deve voltar para dentro da margem, com um gráfico das últimas 12 horas e das próximas 24 (com a faixa onde a água pode ficar) e a chuva medida e prevista;
+- "O que fazer agora", conforme a altura da água, e botões para ligar 199 e 193;
+- "A água na sua rua": um botão para guardar a altura em que a água chegou na sua rua. A partir daí a página mostra a água na sua rua e apita quando ela voltar.
+
+### Como a previsão é feita
+
+É uma conta simples, feita na própria página, não uma previsão oficial: a água continua baixando no ritmo das últimas horas (curva de recessão) e a chuva prevista pelo [Open-Meteo](https://open-meteo.com/) para a cidade e para o norte (rio acima) soma um pouco, com cerca de 2 horas de atraso. A faixa clara mostra de "sem chuva e baixando mais rápido" até "chuva mais forte e baixando mais devagar".
 
 **Site:** https://nathang546-cmyk.github.io/regua-industrial/
 
